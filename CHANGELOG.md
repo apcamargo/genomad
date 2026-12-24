@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.14.0] - 2026-12-24
 ### Changed
 - Send sequences to the `pyrodigal-gv` worker processes in batches of up to 250 kb instead of one at a time, which cuts inter-process communication overhead. Longer sequences are still sent individually.
 - Accept `--threads 0` to use all available CPUs, as omitting the option does. The command line now rejects negative values.
