@@ -247,6 +247,10 @@ click.rich_click.OPTION_GROUPS = {
 }
 
 
+def resolve_threads(ctx, param, value):
+    return value or get_n_available_cpus()
+
+
 def use_preset(ctx, param, value):
     if value is not None and any(
         ctx.get_parameter_source(i).name == "COMMANDLINE"
@@ -381,10 +385,11 @@ def download_database(destination, keep, verbose):
 @click.option(
     "--threads",
     "-t",
-    type=int,
+    type=click.IntRange(min=0),
     default=get_n_available_cpus(),
     show_default=True,
-    help="Number of threads to use.",
+    callback=resolve_threads,
+    help="Number of threads to use. Set to 0 to use all available CPUs.",
 )
 @click.option(
     "--verbose/--quiet",
@@ -521,10 +526,11 @@ def annotate(
 @click.option(
     "--threads",
     "-t",
-    type=int,
+    type=click.IntRange(min=0),
     default=get_n_available_cpus(),
     show_default=True,
-    help="Number of threads to use.",
+    callback=resolve_threads,
+    help="Number of threads to use. Set to 0 to use all available CPUs.",
 )
 @click.option(
     "--skip-integrase-identification",
@@ -700,10 +706,11 @@ def find_proviruses(
 @click.option(
     "--threads",
     "-t",
-    type=int,
+    type=click.IntRange(min=0),
     default=get_n_available_cpus(),
     show_default=True,
-    help="Number of threads to use.",
+    callback=resolve_threads,
+    help="Number of threads to use. Set to 0 to use all available CPUs.",
 )
 @click.option(
     "--verbose/--quiet",
@@ -740,10 +747,11 @@ def marker_classification(input, output, database, restart, threads, verbose):
 @click.option(
     "--threads",
     "-t",
-    type=int,
+    type=click.IntRange(min=0),
     default=get_n_available_cpus(),
     show_default=True,
-    help="Number of threads to use.",
+    callback=resolve_threads,
+    help="Number of threads to use. Set to 0 to use all available CPUs.",
 )
 @click.option(
     "--verbose/--quiet",
@@ -1044,10 +1052,11 @@ def summary(
 @click.option(
     "--threads",
     "-t",
-    type=int,
+    type=click.IntRange(min=0),
     default=get_n_available_cpus(),
     show_default=True,
-    help="Number of threads to use.",
+    callback=resolve_threads,
+    help="Number of threads to use. Set to 0 to use all available CPUs.",
 )
 @click.option(
     "--verbose/--quiet",
