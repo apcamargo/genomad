@@ -115,7 +115,8 @@ def main(
         sys.exit(1)
 
     # Check the input FASTA file
-    if not sequence.check_fasta(input_path):
+    is_valid_fasta, _ = sequence.check_fasta(input_path)
+    if not is_valid_fasta:
         console.error(
             f"[u]{input_path}[/u] is either empty or contains multiple entries "
             "with the same identifier. Please check your input FASTA file and "
