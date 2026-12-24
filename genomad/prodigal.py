@@ -1,3 +1,4 @@
+import itertools
 import multiprocessing.pool
 import re
 from pathlib import Path
@@ -6,11 +7,35 @@ import pyrodigal_gv
 from genomad import sequence
 
 
+# Max bases per batch sent to worker processes
+MAX_BATCH_BASES = 250_000
+
 _orf_finder = pyrodigal_gv.ViralGeneFinder(meta=True, mask=True)
 
 
 def _predict_genes(seq):
     return (seq.accession, _orf_finder.find_genes(seq.seq))
+
+
+def _predict_genes_batch(batch):
+    return [_predict_genes(seq) for seq in batch]
+
+
+def _batch_sequences(sequences):
+    """
+    Group consecutive sequences into batches limited by total length. Sequences
+    longer than `MAX_BATCH_BASES` get their own batch.
+    """
+    batch, n_bases = [], 0
+    for seq in sequences:
+        seq_length = len(seq)
+        if batch and n_bases + seq_length > MAX_BATCH_BASES:
+            yield batch
+            batch, n_bases = [], 0
+        batch.append(seq)
+        n_bases += seq_length
+    if batch:
+        yield batch
 
 
 class Prodigal:
@@ -19,14 +44,15 @@ class Prodigal:
         self.prodigal_output = prodigal_output
 
     def run_parallel_prodigal(self, threads: int) -> None:
-        input_sequences = sequence.read_fasta(self.input_file)
+        batches = _batch_sequences(sequence.read_fasta(self.input_file))
         with (
             multiprocessing.pool.Pool(threads) as pool,
             open(self.prodigal_output, "w") as fout,
         ):
-            for seq_i, (seq_acc, predicted_genes) in enumerate(
-                pool.imap(_predict_genes, input_sequences), 1
-            ):
+            predictions = itertools.chain.from_iterable(
+                pool.imap(_predict_genes_batch, batches)
+            )
+            for seq_i, (seq_acc, predicted_genes) in enumerate(predictions, 1):
                 for gene_i, gene in enumerate(predicted_genes, 1):
                     header = (
                         f"{seq_acc}_{gene_i} # {gene.begin} # {gene.end} # "
