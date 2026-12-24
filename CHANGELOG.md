@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Send sequences to the `pyrodigal-gv` worker processes in batches of up to 250 kb instead of one at a time, which cuts inter-process communication overhead. Longer sequences are still sent individually.
 - Accept `--threads 0` to use all available CPUs, as omitting the option does. The command line now rejects negative values.
 
+### Fixed
+- Delete the partial protein file if gene prediction fails or is interrupted in the `annotate` module. The next run can no longer pick it up.
+
 ## [1.13.0] - 2026-10-14
 ### Added
 - Support the `GENOMAD_DB` environment variable as a fallback for the `DATABASE` positional argument in the `annotate`, `find-proviruses`, `marker-classification`, and `end-to-end` commands. An explicitly provided `DATABASE` value takes precedence over the environment variable.
