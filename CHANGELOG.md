@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Delete the partial protein file if gene prediction fails or is interrupted in the `annotate` module. The next run can no longer pick it up.
+- Delete old MMseqs2 results when the `annotate` module predicts proteins again, since they belong to the previous prediction.
 
 ## [1.13.0] - 2026-10-14
 ### Added

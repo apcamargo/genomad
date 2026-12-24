@@ -161,13 +161,20 @@ def main(
         console.log(f"Creating the [green]{outputs.annotate_dir}[/green] directory.")
         outputs.annotate_dir.mkdir()
 
+    # Initialize the database object
+    database_obj = database.Database(database_path)
+
+    # Delete stale outputs when predicting proteins again.
+    if not skip or not outputs.annotate_proteins_output.exists():
+        if not skip and outputs.annotate_proteins_output.is_file():
+            outputs.annotate_proteins_output.unlink()
+        if outputs.annotate_mmseqs2_output.is_file():
+            outputs.annotate_mmseqs2_output.unlink()
+
     # Write the execution data to `execution_info_output`
     utils.write_execution_info(
         "annotate", input_path, parameter_dict, outputs.annotate_execution_info
     )
-
-    # Initialize the database object
-    database_obj = database.Database(database_path)
 
     # Run pyrodigal-gv
     prodigal_obj = prodigal.Prodigal(input_path, outputs.annotate_proteins_output)
