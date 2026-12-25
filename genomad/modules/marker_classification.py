@@ -3,7 +3,6 @@ import sys
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List
 
 import numpy as np
 import xgboost as xgb
@@ -75,11 +74,11 @@ class AnnotatedContig:
     n_vp_markers: int = 0
     n_vv_markers: int = 0
     n_gv_markers: int = 0
-    spm_c: List[float] = field(default_factory=list)
-    spm_p: List[float] = field(default_factory=list)
-    spm_v: List[float] = field(default_factory=list)
-    gene_strands: List[int] = field(default_factory=list)
-    gene_rbs: List[str] = field(default_factory=list)
+    spm_c: list[float] = field(default_factory=list)
+    spm_p: list[float] = field(default_factory=list)
+    spm_v: list[float] = field(default_factory=list)
+    gene_strands: list[int] = field(default_factory=list)
+    gene_rbs: list[str] = field(default_factory=list)
 
     @property
     def n_c_markers(self) -> int:

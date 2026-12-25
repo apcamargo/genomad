@@ -1,7 +1,7 @@
 import gzip
 import textwrap
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import List
 
 from genomad import utils
 from numba import njit
@@ -122,7 +122,7 @@ def read_fasta(filepath, uppercase=False, strip_n=False, compress=False):
                 break
 
 
-def check_fasta(filepath, count_sequences: bool = False) -> Tuple[bool, Optional[int]]:
+def check_fasta(filepath, count_sequences: bool = False) -> tuple[bool, int | None]:
     accessions = set()
     n_sequences = 0
     for seq in read_fasta(filepath):

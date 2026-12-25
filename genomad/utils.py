@@ -5,12 +5,12 @@ import os
 import re
 import shutil
 import sys
+from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from enum import Enum, auto
 from importlib import metadata
 from pathlib import Path
-from typing import Iterator, List
 
 if sys.version_info >= (3, 14):
     from compression import bz2, gzip, lzma, zstd
@@ -196,7 +196,7 @@ def natsort(iterable):
     )
 
 
-def check_executables(executables: List[str]) -> List[str]:
+def check_executables(executables: list[str]) -> list[str]:
     """
     Checks if the executables from the input list are available in the PATH.
 
@@ -302,8 +302,8 @@ def display_header(
     module_name: str,
     module_description: str,
     output_dir: Path,
-    output_files: List[Path],
-    output_descriptions: List[str],
+    output_files: list[Path],
+    output_descriptions: list[str],
 ) -> None:
     version = metadata.version("genomad")
     tree = Tree(f"{output_dir}", style="green")

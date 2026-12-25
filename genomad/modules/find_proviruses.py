@@ -1,9 +1,9 @@
 import shutil
 import sys
 from collections import OrderedDict, defaultdict
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterator, List, Optional
 
 import numpy as np
 import pycrfsuite
@@ -15,16 +15,16 @@ from genomad._paths import GenomadData, GenomadOutputs
 @dataclass
 class GeneTable:
     seq_name: str
-    starts: List[int] = field(default_factory=list)
-    ends: List[int] = field(default_factory=list)
-    spm_c: List[float] = field(default_factory=list)
-    spm_v: List[float] = field(default_factory=list)
-    v_vs_c_score: List[float] = field(default_factory=list)
-    c_markers: List[bool] = field(default_factory=list)
-    v_markers: List[bool] = field(default_factory=list)
-    integrases: List[bool] = field(default_factory=list)
-    trna_starts: List[int] = field(default_factory=list)
-    trna_ends: List[int] = field(default_factory=list)
+    starts: list[int] = field(default_factory=list)
+    ends: list[int] = field(default_factory=list)
+    spm_c: list[float] = field(default_factory=list)
+    spm_v: list[float] = field(default_factory=list)
+    v_vs_c_score: list[float] = field(default_factory=list)
+    c_markers: list[bool] = field(default_factory=list)
+    v_markers: list[bool] = field(default_factory=list)
+    integrases: list[bool] = field(default_factory=list)
+    trna_starts: list[int] = field(default_factory=list)
+    trna_ends: list[int] = field(default_factory=list)
 
     @property
     def n_genes(self) -> int:
@@ -39,11 +39,11 @@ class GeneTable:
         return sum(self.v_markers)
 
     @property
-    def integrase_starts(self) -> List[int]:
+    def integrase_starts(self) -> list[int]:
         return [s for s, i in zip(self.starts, self.integrases) if i]
 
     @property
-    def integrase_ends(self) -> List[int]:
+    def integrase_ends(self) -> list[int]:
         return [e for e, i in zip(self.ends, self.integrases) if i]
 
 
@@ -77,7 +77,7 @@ class Provirus:
     n_genes: int
     v_vs_c_score: float
     has_integrase: bool
-    integrase_indices: List[int]
+    integrase_indices: list[int]
     is_edge: bool
 
     def __len__(self):
@@ -91,8 +91,8 @@ class Provirus:
 def yield_gene_tables(
     genes_output: Path,
     database_obj: database.Database,
-    integrase_mmseqs_output: Optional[Path] = None,
-    aragorn_output: Optional[Path] = None,
+    integrase_mmseqs_output: Path | None = None,
+    aragorn_output: Path | None = None,
 ) -> Iterator[GeneTable]:
     marker_features_dict = database_obj.get_marker_features()
     integrase_list = set()
@@ -112,7 +112,7 @@ def yield_gene_tables(
             trna_dict[contig][1].append(end)
     # Read the genes output
     current_contig = None
-    current_genetable: Optional[GeneTable] = None
+    current_genetable: GeneTable | None = None
     for line in utils.read_file(genes_output, skip_header=True):
         gene, start, end, _, _, _, _, _, match, *_ = line.strip().split("\t")
         specificity_class, spm_c, _, spm_v, *_ = marker_features_dict.get(
@@ -335,7 +335,7 @@ def extend_provirus_edges(provirus_labels, genetable, feature_type, max_dist):
 
 def yield_proviruses(
     genetable: GeneTable,
-    provirus_labels: List[int],
+    provirus_labels: list[int],
     threshold: float,
     in_edge_threshold: float,
     has_integrase_threshold: float,

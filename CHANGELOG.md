@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Changed
 - Speed up `Sequence.seq_ascii` by uppercasing the stored ASCII bytes directly instead of decoding to `str` and re-encoding back to `bytes`.
+- Set the minimum Python version to `3.11`.
 
 ## [1.14.0] - 2026-12-24
 ### Changed
