@@ -33,7 +33,8 @@ class Sequence:
 
     @property
     def seq_ascii(self) -> bytes:
-        return self.seq.upper().encode("ascii")
+        raw = gzip.decompress(self._seq) if self._compress else self._seq
+        return raw.upper()
 
     def count(self, substring: str) -> int:
         return self.seq.count(substring)
