@@ -26,15 +26,15 @@ class Sequence:
 
     @property
     def seq(self) -> str:
-        if self._compress:
-            return gzip.decompress(self._seq).decode()
-        else:
-            return self._seq.decode()
+        return self._raw.decode()
+
+    @property
+    def _raw(self) -> bytes:
+        return gzip.decompress(self._seq) if self._compress else self._seq
 
     @property
     def seq_ascii(self) -> bytes:
-        raw = gzip.decompress(self._seq) if self._compress else self._seq
-        return raw.upper()
+        return self._raw.upper()
 
     def count(self, substring: str) -> int:
         return self.seq.count(substring)
@@ -70,10 +70,12 @@ class Sequence:
         return f"Sequence({self.accession}, {seq})"
 
     def __len__(self) -> int:
-        return len(self.seq)
+        return len(self._raw)
 
-    def __getitem__(self, k: int):
-        return Sequence(self.header, self.seq[k], self._compress)
+    def __getitem__(self, k: int | slice):
+        # Slice raw bytes to avoid decoding the whole sequence
+        seq = self._raw[k].decode() if isinstance(k, slice) else self.seq[k]
+        return Sequence(self.header, seq, self._compress)
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, self.__class__):
