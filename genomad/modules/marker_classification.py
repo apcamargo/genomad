@@ -1,11 +1,12 @@
-import warnings
 import sys
+import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 import xgboost as xgb
+
 from genomad import database, sequence, utils
 from genomad._paths import GenomadData, GenomadOutputs
 

@@ -4,8 +4,6 @@ import urllib
 from functools import partial
 from urllib.request import urlopen
 
-import genomad
-from genomad import utils
 from rich.progress import (
     BarColumn,
     DownloadColumn,
@@ -14,6 +12,9 @@ from rich.progress import (
     TimeRemainingColumn,
     TransferSpeedColumn,
 )
+
+import genomad
+from genomad import utils
 
 
 class DatabaseDownloader:

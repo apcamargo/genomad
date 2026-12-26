@@ -2,6 +2,7 @@ import sys
 from collections import Counter
 
 import numpy as np
+
 from genomad import utils
 from genomad._paths import GenomadData, GenomadOutputs
 

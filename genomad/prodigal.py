@@ -4,8 +4,8 @@ import re
 from pathlib import Path
 
 import pyrodigal_gv
-from genomad import sequence
 
+from genomad import sequence
 
 # Max bases per batch sent to worker processes
 MAX_BATCH_BASES = 250_000
