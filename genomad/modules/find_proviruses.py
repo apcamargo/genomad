@@ -537,6 +537,20 @@ def main(
         )
         outputs.find_proviruses_dir.mkdir()
 
+    # Delete the results of previous executions
+    if not skip:
+        utils.delete_files(
+            [
+                outputs.find_proviruses_output,
+                outputs.find_proviruses_nucleotide_output,
+                outputs.find_proviruses_proteins_output,
+                outputs.find_proviruses_genes_output,
+                outputs.find_proviruses_taxonomy_output,
+                outputs.find_proviruses_mmseqs2_output,
+                outputs.find_proviruses_aragorn_output,
+            ]
+        )
+
     # Write the execution data to `execution_info_output`
     utils.write_execution_info(
         "find-proviruses",

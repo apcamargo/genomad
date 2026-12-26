@@ -5,7 +5,7 @@ import os
 import re
 import shutil
 import sys
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from enum import Enum, auto
@@ -275,6 +275,15 @@ def compare_executions(
         return input_md5 == previous_input_md5
     else:
         return (parameters == previous_parameters) and (input_md5 == previous_input_md5)
+
+
+def delete_files(paths: Iterable[Path]) -> None:
+    """
+    Delete previous output files so a failed or interrupted run doesn't leave
+    old results behind. Ignores missing files.
+    """
+    for path in paths:
+        path.unlink(missing_ok=True)
 
 
 def write_score_output(output_path, name_array, score_array):

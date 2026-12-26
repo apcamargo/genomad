@@ -164,12 +164,16 @@ def main(
     # Initialize the database object
     database_obj = database.Database(database_path)
 
-    # Delete stale outputs when predicting proteins again.
+    # Delete stale outputs when predicting proteins again
     if not skip or not outputs.annotate_proteins_output.exists():
-        if not skip and outputs.annotate_proteins_output.is_file():
-            outputs.annotate_proteins_output.unlink()
-        if outputs.annotate_mmseqs2_output.is_file():
-            outputs.annotate_mmseqs2_output.unlink()
+        utils.delete_files(
+            [outputs.annotate_proteins_output, outputs.annotate_mmseqs2_output]
+        )
+
+    # Always rewritten, even when `skip` is true
+    utils.delete_files(
+        [outputs.annotate_genes_output, outputs.annotate_taxonomy_output]
+    )
 
     # Write the execution data to `execution_info_output`
     utils.write_execution_info(

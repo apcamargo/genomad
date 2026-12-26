@@ -245,6 +245,26 @@ def main(input_path, output_path, composition, force_auto, verbose):
         )
         outputs.score_calibration_dir.mkdir()
 
+    # Delete the results of previous executions
+    utils.delete_files(
+        [
+            outputs.score_calibration_compositions_output,
+            outputs.score_calibration_compositions_npz_output,
+            outputs.calibrated_marker_classification_output,
+            outputs.calibrated_marker_classification_npz_output,
+            outputs.calibrated_nn_classification_output,
+            outputs.calibrated_nn_classification_npz_output,
+            outputs.calibrated_aggregated_classification_output,
+            outputs.calibrated_aggregated_classification_npz_output,
+            outputs.provirus_calibrated_marker_classification_output,
+            outputs.provirus_calibrated_marker_classification_npz_output,
+            outputs.provirus_calibrated_nn_classification_output,
+            outputs.provirus_calibrated_nn_classification_npz_output,
+            outputs.provirus_calibrated_aggregated_classification_output,
+            outputs.provirus_calibrated_aggregated_classification_npz_output,
+        ]
+    )
+
     # Write the execution data to `execution_info_output`
     utils.write_execution_info(
         "score_calibration",

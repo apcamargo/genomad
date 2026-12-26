@@ -204,6 +204,17 @@ def main(
         )
         outputs.nn_classification_dir.mkdir()
 
+    # Delete the results of previous executions
+    if not skip:
+        utils.delete_files(
+            [
+                outputs.nn_classification_output,
+                outputs.nn_classification_npz_output,
+                outputs.provirus_nn_classification_output,
+                outputs.provirus_nn_classification_npz_output,
+            ]
+        )
+
     # Write the execution data to `execution_info_output`
     utils.write_execution_info(
         "nn_classification",

@@ -462,6 +462,21 @@ def main(input_path, output_path, database_path, restart, threads, verbose):
         )
         outputs.marker_classification_dir.mkdir()
 
+    # Delete the results of previous executions
+    if not skip:
+        utils.delete_files(
+            [
+                outputs.features_output,
+                outputs.features_npz_output,
+                outputs.marker_classification_output,
+                outputs.marker_classification_npz_output,
+                outputs.provirus_features_output,
+                outputs.provirus_features_npz_output,
+                outputs.provirus_marker_classification_output,
+                outputs.provirus_marker_classification_npz_output,
+            ]
+        )
+
     # Write the execution data to `execution_info_output`
     utils.write_execution_info(
         "marker_classification",
