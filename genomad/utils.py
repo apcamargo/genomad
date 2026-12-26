@@ -2,7 +2,6 @@ import hashlib
 import io
 import json
 import os
-import re
 import shutil
 import sys
 from collections.abc import Iterable, Iterator
@@ -185,15 +184,6 @@ def suppress_stdout(suppress=True):
         sys.stdout = open("/dev/null", "w")
         yield
     sys.stdout = std_ref
-
-
-def natsort(iterable):
-    return sorted(
-        iterable,
-        key=lambda s: [
-            int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", s)
-        ],
-    )
 
 
 def check_executables(executables: list[str]) -> list[str]:
