@@ -43,13 +43,6 @@ def score_batch_correction(scores, composition, classifier, weights_file):
     return utils.softmax(x)
 
 
-def write_score_output(output_path, name_array, score_array):
-    with open(output_path, "w") as fout:
-        fout.write("seq_name\tchromosome_score\tplasmid_score\tvirus_score\n")
-        for n, (c_score, p_score, v_score) in zip(name_array, score_array):
-            fout.write(f"{n}\t{c_score:.4f}\t{p_score:.4f}\t{v_score:.4f}\n")
-
-
 def main(input_path, output_path, composition, force_auto, verbose):
     # Create `output_path` if it does not exist
     if not output_path.is_dir():
@@ -440,7 +433,7 @@ def main(input_path, output_path, composition, force_auto, verbose):
             "Writing calibrated scores in tabular format to [green]"
             f"{outputs.calibrated_marker_classification_output.name}[/green]."
         ):
-            write_score_output(
+            utils.write_score_output(
                 outputs.calibrated_marker_classification_output,
                 score_dict["contig_names"],
                 calibrated_score_dict["marker_scores"],
@@ -467,7 +460,7 @@ def main(input_path, output_path, composition, force_auto, verbose):
             "Writing calibrated scores in tabular format to [green]"
             f"{outputs.provirus_calibrated_marker_classification_output.name}[/green]."
         ):
-            write_score_output(
+            utils.write_score_output(
                 outputs.provirus_calibrated_marker_classification_output,
                 score_dict["provirus_names"],
                 calibrated_score_dict["provirus_marker_scores"],
@@ -494,7 +487,7 @@ def main(input_path, output_path, composition, force_auto, verbose):
             "Writing calibrated scores in tabular format to [green]"
             f"{outputs.calibrated_nn_classification_output.name}[/green]."
         ):
-            write_score_output(
+            utils.write_score_output(
                 outputs.calibrated_nn_classification_output,
                 score_dict["contig_names"],
                 calibrated_score_dict["nn_scores"],
@@ -521,7 +514,7 @@ def main(input_path, output_path, composition, force_auto, verbose):
             "Writing calibrated scores in tabular format to [green]"
             f"{outputs.provirus_calibrated_nn_classification_output.name}[/green]."
         ):
-            write_score_output(
+            utils.write_score_output(
                 outputs.provirus_calibrated_nn_classification_output,
                 score_dict["provirus_names"],
                 calibrated_score_dict["provirus_nn_scores"],
@@ -548,7 +541,7 @@ def main(input_path, output_path, composition, force_auto, verbose):
             "Writing calibrated scores in tabular format to [green]"
             f"{outputs.calibrated_aggregated_classification_output.name}[/green]."
         ):
-            write_score_output(
+            utils.write_score_output(
                 outputs.calibrated_aggregated_classification_output,
                 score_dict["contig_names"],
                 calibrated_score_dict["aggregated_scores"],
@@ -575,7 +568,7 @@ def main(input_path, output_path, composition, force_auto, verbose):
             "Writing calibrated scores in tabular format to [green]"
             f"{outputs.provirus_calibrated_aggregated_classification_output.name}[/green]."
         ):
-            write_score_output(
+            utils.write_score_output(
                 outputs.provirus_calibrated_aggregated_classification_output,
                 score_dict["provirus_names"],
                 calibrated_score_dict["provirus_aggregated_scores"],

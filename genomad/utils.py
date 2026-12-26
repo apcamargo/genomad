@@ -277,6 +277,13 @@ def compare_executions(
         return (parameters == previous_parameters) and (input_md5 == previous_input_md5)
 
 
+def write_score_output(output_path, name_array, score_array):
+    with open(output_path, "w") as fout:
+        fout.write("seq_name\tchromosome_score\tplasmid_score\tvirus_score\n")
+        for n, (c_score, p_score, v_score) in zip(name_array, score_array):
+            fout.write(f"{n}\t{c_score:.4f}\t{p_score:.4f}\t{v_score:.4f}\n")
+
+
 def check_provirus_execution(prefix: str, input_file: Path, output_dir: Path) -> bool:
     outputs = GenomadOutputs(prefix, output_dir)
     if not outputs.find_proviruses_execution_info.exists():
