@@ -1,10 +1,10 @@
 import gzip
 import textwrap
 from pathlib import Path
-from typing import List
+
+import numpy as np
 
 from genomad import utils
-from numba import njit
 
 
 class Sequence:
@@ -171,27 +171,23 @@ def seq_windows(
             break
 
 
-@njit
-def tokenize_dna(seq: bytes, word_size: int) -> List[int]:
-    final_length = len(seq) - word_size + 1
-    tokenized_seq = [int(i) for i in range(0)]
-    kmer = 0
-    countdown = word_size - 1
-    mask = (1 << 2 * word_size) - 1
-    for base in seq:
-        if base == 65:
-            kmer = ((kmer << 2) | 0) & mask
-        elif base == 67:
-            kmer = ((kmer << 2) | 1) & mask
-        elif base == 71:
-            kmer = ((kmer << 2) | 2) & mask
-        elif base == 84:
-            kmer = ((kmer << 2) | 3) & mask
-        else:
-            tokenized_seq += [0] * (word_size - countdown)
-            countdown = word_size
-        if countdown == 0:
-            tokenized_seq.append(kmer + 1)
-        else:
-            countdown -= 1
-    return tokenized_seq[:final_length]
+# Ambiguous bases are 0xFF, which is -1 as int8
+_BASE_CODES = {ord(base): code for code, base in enumerate("ACGT")}
+_DNA_TRANSLATION_TABLE = bytes(_BASE_CODES.get(i, 0xFF) for i in range(256))
+
+
+def tokenize_dna(seq: bytes, word_size: int) -> np.ndarray:
+    if not 1 <= word_size <= 15:
+        raise ValueError("word_size must be between 1 and 15")
+    n = len(seq) - word_size + 1
+    if n <= 0:
+        return np.empty(0, dtype=np.int32)
+    codes = seq.translate(_DNA_TRANSLATION_TABLE)
+    bases = np.frombuffer(codes, dtype=np.int8).astype(np.int32)
+    kmers = bases[:n].copy()
+    for i in range(1, word_size):
+        kmers <<= 2
+        kmers |= bases[i : i + n]
+    # Words with ambiguous bases are negative and map to token 0
+    kmers += 1
+    return np.maximum(kmers, 0, out=kmers)

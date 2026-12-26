@@ -19,7 +19,7 @@ class GenomadData:
 
     @classproperty
     def nn_model_file(cls) -> Path:
-        return cls.data_dir / "nn_classifier.h5"
+        return cls.data_dir / "nn_classifier.onnx"
 
     @classproperty
     def provirus_tagger_file(cls) -> Path:
@@ -200,28 +200,12 @@ class GenomadOutputs:
         return self.nn_classification_dir / f"{self.prefix}_nn_classification.json"
 
     @property
-    def encoded_sequences_dir(self) -> Path:
-        return self.nn_classification_dir / f"{self.prefix}_encoded_sequences"
-
-    @property
-    def seq_window_id_output(self) -> Path:
-        return self.encoded_sequences_dir / f"{self.prefix}_seq_window_id.npz"
-
-    @property
     def nn_classification_output(self) -> Path:
         return self.nn_classification_dir / f"{self.prefix}_nn_classification.tsv"
 
     @property
     def nn_classification_npz_output(self) -> Path:
         return self.nn_classification_dir / f"{self.prefix}_nn_classification.npz"
-
-    @property
-    def encoded_proviruses_dir(self) -> Path:
-        return self.nn_classification_dir / f"{self.prefix}_encoded_proviruses"
-
-    @property
-    def provirus_window_id_output(self) -> Path:
-        return self.encoded_proviruses_dir / f"{self.prefix}_provirus_window_id.npz"
 
     @property
     def provirus_nn_classification_output(self) -> Path:

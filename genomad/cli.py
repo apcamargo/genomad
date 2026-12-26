@@ -126,11 +126,11 @@ click.rich_click.OPTION_GROUPS = {
     "genomad nn-classification": [
         {
             "name": "Basic options",
-            "options": ["--cleanup", "--restart", "--threads", "--verbose"],
+            "options": ["--restart", "--threads", "--verbose"],
         },
         {
             "name": "Advanced options",
-            "options": ["--single-window", "--batch-size"],
+            "options": ["--single-window"],
         },
         {
             "name": "Other",
@@ -762,13 +762,6 @@ def marker_classification(input, output, database, restart, threads, verbose):
     help="Display the execution log.",
 )
 @click.option(
-    "--cleanup",
-    is_flag=True,
-    default=False,
-    show_default=True,
-    help="Delete intermediate files after execution.",
-)
-@click.option(
     "--single-window",
     is_flag=True,
     default=False,
@@ -777,23 +770,13 @@ def marker_classification(input, output, database, restart, threads, verbose):
             the classification. This will make execution faster and reduce memory
             usage, but the classification accuracy will decrease.""",
 )
-@click.option(
-    "--batch-size",
-    type=int,
-    default=128,
-    show_default=True,
-    help="""Number of data points per batch of prediction. Use a smaller value
-            to reduce memory comsumption at the cost of speed.""",
-)
-def nn_classification(
-    input, output, single_window, batch_size, restart, threads, verbose, cleanup
-):
+def nn_classification(input, output, single_window, restart, threads, verbose):
     """
     Classify the sequences in the [u]INPUT[/u] file (FASTA format) using the
     geNomad neural network and write the results to the [u]OUTPUT[/u] directory.
     """
     genomad.nn_classification.main(
-        input, output, single_window, batch_size, restart, threads, verbose, cleanup
+        input, output, single_window, restart, threads, verbose
     )
 
 
@@ -1398,7 +1381,6 @@ def end_to_end(
             nn_classification,
             input=input,
             output=output,
-            cleanup=cleanup,
             verbose=verbose,
             restart=restart,
             threads=threads,

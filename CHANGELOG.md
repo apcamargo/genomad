@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Speed up `Sequence.seq_ascii` by uppercasing the stored ASCII bytes directly instead of decoding to `str` and re-encoding back to `bytes`.
 - Set the minimum Python version to `3.11`.
+- Replace TensorFlow and Keras with ONNX Runtime in `nn-classification`. Scores may differ by about `1e-5`.
 - Remove the IGLOO patches from the neural network model. Their trained weights are nearly zero and do not affect scores.
+- Encode sequences during classification in `nn-classification` instead of writing them to disk. This removes `<prefix>_encoded_sequences`, `<prefix>_encoded_proviruses`, `--cleanup`, and the `cleanup` argument of `genomad.nn_classification.main`.
+- Classify at most 4 windows at a time in `nn-classification` to limit memory use. Extra threads speed up each window.
+- Rewrite `genomad.sequence.tokenize_dna` in NumPy and drop `numba`. It now returns an `int32` NumPy array instead of a `list[int]`.
+- Remove `--batch-size` from `nn-classification` and `batch_size` from `genomad.nn_classification.main`.
+- Remove `genomad.neural_network`.
 
 ### Fixed
 - Delete previous outputs before computing new ones in all classification modules, `annotate`, `find-proviruses`, and `score-calibration`, so an interrupted run doesn't leave old results behind.
