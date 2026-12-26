@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Speed up `Sequence.seq_ascii` by uppercasing the stored ASCII bytes directly instead of decoding to `str` and re-encoding back to `bytes`.
 - Set the minimum Python version to `3.11`.
+- Remove the IGLOO patches from the neural network model. Their trained weights are nearly zero and do not affect scores.
 
 ### Fixed
 - Delete previous outputs before computing new ones in all classification modules, `annotate`, `find-proviruses`, and `score-calibration`, so an interrupted run doesn't leave old results behind.
