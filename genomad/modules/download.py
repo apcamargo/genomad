@@ -12,6 +12,7 @@ from rich.progress import (
     TimeRemainingColumn,
     TransferSpeedColumn,
 )
+from rich.text import Text
 
 import genomad
 from genomad import utils
@@ -48,9 +49,6 @@ class DatabaseDownloader:
             sys.exit(1)
 
     def _copy_url(self, task_id, progress):
-        progress.console.log(
-            f"Requesting [blue link=self.database_url]{self.database_url}[/blue link]."
-        )
         response = urlopen(self.database_url)
         progress.update(task_id, total=int(response.info()["Content-length"]))
         with open(self.output_file, "wb") as dest_file:
@@ -60,7 +58,16 @@ class DatabaseDownloader:
                 progress.update(task_id, advance=len(data))
 
     def download(self):
-        progress = Progress(
+        footer = Text.from_markup(
+            f"Downloading from [blue link={self.database_url}]{self.database_url}[/blue link]"
+        )
+
+        class _DownloadProgress(Progress):
+            def get_renderables(self):
+                yield from super().get_renderables()
+                yield footer
+
+        progress = _DownloadProgress(
             TextColumn("{task.fields[filename]}", justify="right", style="green"),
             BarColumn(bar_width=None),
             "[progress.percentage]{task.percentage:>3.1f}%",

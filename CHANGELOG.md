@@ -9,9 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Show a progress bar during `pyrodigal-gv` gene prediction in `annotate`.
 
+### Changed
+- Show the download URL below the progress bar in the `download-database` command.
+
 ### Fixed
 - Turn off `annotate` and `nn-classification` progress bars on non-interactive consoles such as pipes, dumb terminals, and `--quiet`.
 - Drop `record=True` from `HybridConsole`, as it recorded unused history and kept old progress frames in memory.
+- Fix the download URL hyperlink in `download`, which linked to the literal string `self.database_url` instead of the URL.
 
 ## [1.15.0] - 2026-12-26
 ### Changed
