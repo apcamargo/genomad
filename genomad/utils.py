@@ -45,13 +45,11 @@ class HybridConsole:
         self.width = width
         # Create the regular console
         if self.verbose:
-            self.regular_console = Console(
-                width=self.width, highlight=False, record=True
-            )
+            self.regular_console = Console(width=self.width, highlight=False)
         else:
             devnull_file = open(os.devnull, "w")
             self.regular_console = Console(
-                file=devnull_file, width=self.width, highlight=False, record=True
+                file=devnull_file, width=self.width, highlight=False
             )
         self.regular_console._log_render = LogRender(
             omit_repeated_times=False,
@@ -61,7 +59,7 @@ class HybridConsole:
         )
         # Create the error console
         self.error_console = Console(
-            stderr=True, style="red", width=self.width, highlight=False, record=True
+            stderr=True, style="red", width=self.width, highlight=False
         )
         self.error_console._log_render = LogRender(
             omit_repeated_times=False,
