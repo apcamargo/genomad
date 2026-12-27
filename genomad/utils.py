@@ -24,6 +24,12 @@ from rich._log_render import LogRender
 from rich.console import Console, Group
 from rich.padding import Padding
 from rich.panel import Panel
+from rich.progress import (
+    BarColumn,
+    Progress,
+    TextColumn,
+    TimeRemainingColumn,
+)
 from rich.rule import Rule
 from rich.tree import Tree
 
@@ -49,7 +55,12 @@ class HybridConsole:
         else:
             devnull_file = open(os.devnull, "w")
             self.regular_console = Console(
-                file=devnull_file, width=self.width, highlight=False
+                file=devnull_file,
+                width=self.width,
+                highlight=False,
+                force_terminal=False,
+                force_interactive=False,
+                force_jupyter=False,
             )
         self.regular_console._log_render = LogRender(
             omit_repeated_times=False,
@@ -298,6 +309,19 @@ def check_provirus_execution(prefix: str, input_file: Path, output_dir: Path) ->
     return bool(
         all(i.exists() for i in required_outputs)
         and sum(1 for _ in read_file(outputs.find_proviruses_output, skip_header=True))
+    )
+
+
+def create_progress(console: Console) -> Progress:
+    return Progress(
+        TextColumn("{task.description}", justify="right"),
+        BarColumn(bar_width=None),
+        "[progress.percentage]{task.percentage:>3.1f}%",
+        "|",
+        TimeRemainingColumn(elapsed_when_finished=True),
+        console=console,
+        transient=True,
+        disable=not (console.is_interactive or console.is_jupyter),
     )
 
 

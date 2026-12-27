@@ -8,12 +8,6 @@ from pathlib import Path
 
 import numpy as np
 from rich.console import Console
-from rich.progress import (
-    BarColumn,
-    Progress,
-    TextColumn,
-    TimeRemainingColumn,
-)
 
 from genomad import sequence, utils
 from genomad._paths import GenomadData, GenomadOutputs
@@ -95,18 +89,11 @@ class Classifier:
         Return sequence names and their mean window scores.
         """
         names, predictions = [], []
-        with Progress(
-            TextColumn("{task.description}", justify="right"),
-            BarColumn(bar_width=None),
-            "[progress.percentage]{task.percentage:>3.1f}%",
-            "|",
-            TimeRemainingColumn(elapsed_when_finished=True),
-            console=console,
-            transient=True,
-        ) as progress:
+        with utils.create_progress(console) as progress:
             task = progress.add_task(description, total=None)
-            n_windows = sum(1 for _ in read_windows(fasta_path, single_window))
-            progress.update(task, total=n_windows)
+            if not progress.disable:
+                n_windows = sum(1 for _ in read_windows(fasta_path, single_window))
+                progress.update(task, total=n_windows)
             # Cancel queued jobs if the loop fails
             with closing(
                 self._classify_windows(fasta_path, single_window)
