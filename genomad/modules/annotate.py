@@ -115,7 +115,7 @@ def main(
         sys.exit(1)
 
     # Check the input FASTA file
-    is_valid_fasta, _ = sequence.check_fasta(input_path)
+    is_valid_fasta, n_sequences = sequence.check_fasta(input_path, count_sequences=True)
     if not is_valid_fasta:
         console.error(
             f"[u]{input_path}[/u] is either empty or contains multiple entries "
@@ -188,12 +188,15 @@ def main(
             "Skipping gene prediction with pyrodigal-gv."
         )
     else:
-        with console.status("Predicting proteins with pyrodigal-gv."):
-            prodigal_obj.run_parallel_prodigal(threads)
-            console.log(
-                "Proteins predicted with pyrodigal-gv were written to "
-                f"[green]{outputs.annotate_proteins_output.name}[/green]."
-            )
+        prodigal_obj.run_parallel_prodigal(
+            threads,
+            n_sequences=n_sequences,
+            console=console.regular_console,
+        )
+        console.log(
+            "Proteins predicted with pyrodigal-gv were written to "
+            f"[green]{outputs.annotate_proteins_output.name}[/green]."
+        )
 
     # Run MMseqs2
     mmseqs2_obj = mmseqs2.MMseqs2(

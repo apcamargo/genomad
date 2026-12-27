@@ -6,8 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Show a progress bar during `pyrodigal-gv` gene prediction in `annotate`.
+
 ### Fixed
-- Turn off `nn-classification` progress bar on non-interactive consoles such as pipes, dumb terminals, and `--quiet`.
+- Turn off `annotate` and `nn-classification` progress bars on non-interactive consoles such as pipes, dumb terminals, and `--quiet`.
 - Drop `record=True` from `HybridConsole`, as it recorded unused history and kept old progress frames in memory.
 
 ## [1.15.0] - 2026-12-26

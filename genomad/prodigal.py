@@ -1,11 +1,13 @@
 import itertools
 import multiprocessing.pool
 import re
+from contextlib import nullcontext
 from pathlib import Path
 
 import pyrodigal_gv
+from rich.console import Console
 
-from genomad import sequence
+from genomad import sequence, utils
 
 # Max bases per batch sent to worker processes
 MAX_BATCH_BASES = 250_000
@@ -43,9 +45,33 @@ class Prodigal:
         self.input_file = input_file
         self.prodigal_output = prodigal_output
 
-    def run_parallel_prodigal(self, threads: int) -> None:
+    def run_parallel_prodigal(
+        self,
+        threads: int,
+        n_sequences: int | None = None,
+        description: str = "Predicting proteins",
+        console: Console | None = None,
+    ) -> None:
         batches = _batch_sequences(sequence.read_fasta(self.input_file))
-        with multiprocessing.pool.Pool(threads) as pool:
+        progress = None
+        if console is None:
+            display_ctx = nullcontext()
+        elif n_sequences is None:
+            display_ctx = console.status(f"{description.rstrip('.')}.")
+        else:
+            progress = utils.create_progress(console)
+            display_ctx = progress
+        # Start Pool before Rich so forked workers don't inherit its refresh thread
+        # or FileProxy. That also clears the display before pool teardown.
+        with (
+            multiprocessing.pool.Pool(threads) as pool,
+            display_ctx,
+        ):
+            task = (
+                progress.add_task(description, total=n_sequences)
+                if progress is not None
+                else None
+            )
             started = False
             try:
                 with open(self.prodigal_output, "w") as fout:
@@ -68,6 +94,8 @@ class Prodigal:
                                 header, gene.translate(include_stop=False)
                             )
                             fout.write(str(gene))
+                        if progress is not None:
+                            progress.update(task, advance=1)
             except BaseException:
                 if started and self.prodigal_output.is_file():
                     self.prodigal_output.unlink()
